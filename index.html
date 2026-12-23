@@ -1,13 +1,545 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mon premier site</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICP Scorer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css">
+<style>
+/* ============ 1. APPARENCE (CSS) ============ */
+:root{
+  --encre:#17204a; --doux:#56608a; --fond:#e8ecf8; --carte:#ffffff; --trait:#cdd4ea;
+  --bleu:#2743e3; --jaune:#ffd23f;
+  --c-besoin:#2743e3; --c-budget:#0c8f7f; --c-acces:#f2b705; --c-preuves:#d9487f; --c-volume:#8a63d2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 "Schibsted Grotesk Variable","Avenir Next","Segoe UI",sans-serif}
+h1,h2,h3,p,ul,ol{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.page{display:grid;grid-template-columns:380px minmax(0,1fr);min-height:100vh}
+.questions{background:var(--carte);padding:28px 28px 48px;border-right:1px solid var(--trait)}
+.nom{font-weight:750;font-size:21px;letter-spacing:-.01em}
+.intro{color:var(--doux);font-size:15px;margin:4px 0 22px}
+.champ{margin-bottom:17px}
+.champ>label,.titre-champ{display:block;font-weight:620;font-size:15px;margin-bottom:5px}
+.champ select,.champ input[type=text],.vente select,.compte-form select,.compte-form input[type=text]{width:100%;min-height:42px;padding:8px 10px;border:1px solid #98a2c6;border-radius:6px;background:#fff}
+.aide{font-size:14px;color:var(--doux);margin-bottom:8px}
+details.bloc{border-top:1px solid var(--trait);padding:13px 0}
+details.bloc>summary{cursor:pointer;font-weight:620;font-size:15px}
+details.bloc[open]>summary{margin-bottom:8px}
+.vente{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--trait)}
+.vente select:first-child{grid-column:1/-1}
+.vente button{grid-column:1/-1;justify-self:start}
+.puces{display:flex;flex-wrap:wrap;gap:6px}
+.puces label{cursor:pointer}
+.puces input{position:absolute;opacity:0}
+.puces span{display:block;font-size:14px;padding:5px 10px;border:1px solid #98a2c6;border-radius:99px}
+.puces input:checked+span{background:var(--encre);color:#fff;border-color:var(--encre);text-decoration:line-through}
+.puces input:focus-visible+span{outline:3px solid var(--bleu);outline-offset:2px}
+.poids{display:grid;grid-template-columns:78px 1fr 44px;gap:10px;align-items:center;font-size:15px;min-height:36px}
+.poids input{width:100%;accent-color:var(--bleu)}
+.poids output{text-align:right;font-variant-numeric:tabular-nums}
+.btn{min-height:42px;padding:8px 16px;border-radius:6px;border:1px solid var(--encre);background:transparent;font-weight:620;cursor:pointer}
+.btn.plein{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.btn.plein:hover{background:#1c33bd}
+.lien{background:none;border:0;padding:6px 0;color:var(--bleu);font-weight:620;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.resultats{padding:36px clamp(20px,4vw,60px) 72px;min-width:0;max-width:1080px}
+h1{font-size:clamp(30px,4.1vw,50px);line-height:1.08;letter-spacing:-.025em;font-weight:760;max-width:20ch;text-wrap:balance}
+.sous-titre{font-size:18px;max-width:62ch;margin:16px 0 18px}
+.confiance{border-left:5px solid var(--jaune);padding:3px 0 3px 13px;max-width:66ch;font-size:15px;margin-bottom:20px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.legende{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:14px;margin:30px 0 10px;padding:0;list-style:none}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.classement{list-style:none;padding:0}
+.ligne{background:var(--carte);border-bottom:1px solid var(--trait)}
+.ligne:first-child{border-radius:8px 8px 0 0}.ligne:last-child{border-radius:0 0 8px 8px;border-bottom:0}
+.tete{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(110px,220px) 54px;gap:14px;align-items:center;width:100%;padding:13px 18px;background:none;border:0;text-align:left;cursor:pointer}
+.tete:hover{background:#f5f7fd}
+.rang{font-size:18px;font-weight:700;color:var(--doux);font-variant-numeric:tabular-nums}
+.type b{display:block;font-weight:670;line-height:1.3}
+.type small{font-size:14px;color:var(--doux)}
+.barre{display:flex;height:14px;background:#e4e8f5;border-radius:3px;overflow:hidden}
+.barre i{display:block;height:100%;border-right:1px solid #fff}
+.note{font-size:26px;font-weight:760;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ligne.premier .note{background:var(--jaune);border-radius:5px;text-align:center}
+.fiche{padding:4px 18px 26px 66px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
+.fiche h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.fiche p,.fiche li{font-size:15px}
+.fiche .large{grid-column:1/-1}
+.fiche ul{padding-left:18px}.fiche li+li{margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:620;color:var(--doux);font-size:14px;padding:0 12px 6px 0}
+td{padding:8px 12px 8px 0;border-top:1px solid var(--trait);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+.fort{font-weight:680}
+.recherche{display:block;background:var(--fond);padding:10px 12px;border-radius:6px;font-size:14px;overflow-wrap:anywhere;margin:6px 0}
+.comptes{margin-top:56px;padding-top:34px;border-top:3px solid var(--encre)}
+h2{font-size:29px;letter-spacing:-.02em;font-weight:740;line-height:1.15}
+.compte-form{background:var(--carte);border-radius:8px;padding:22px;margin:18px 0}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trio label{font-weight:620;font-size:15px}
+fieldset{border:0;padding:0;margin:20px 0 0;min-width:0}
+legend{font-weight:620;padding:0;margin-bottom:6px}
+.coche{display:flex;gap:10px;padding:6px 0;font-size:15px;cursor:pointer}
+.coche input{width:19px;height:19px;flex:none;margin:2px 0 0;accent-color:var(--bleu)}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--trait)}
+.verdict strong{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.verdict .btn{margin-left:auto}
+.defile{overflow-x:auto;background:var(--carte);border-radius:8px;padding:16px 20px;margin-bottom:12px}
+.vide{color:var(--doux)}
+.methode{margin-top:44px;font-size:15px;max-width:72ch}
+.methode p+p{margin-top:8px}
+@media (max-width:900px){
+  .page{display:block}.questions{border-right:0;border-bottom:1px solid var(--trait);padding:22px 20px 28px}
+  .resultats{padding:28px 16px 56px}
+}
+@media (max-width:620px){
+  .tete{grid-template-columns:24px minmax(0,1fr) 50px;gap:8px 10px;padding:13px 12px}
+  .barre{grid-column:2/-1;grid-row:2}.fiche{grid-template-columns:minmax(0,1fr);padding:4px 14px 22px}
+  .trio{grid-template-columns:1fr}.verdict .btn{margin-left:0}
+  .signaux thead{display:none}.signaux tr{display:block;border-top:1px solid var(--trait);padding:8px 0}
+  .signaux td{display:block;border:0;padding:0}
+  .signaux td+td{color:var(--doux);font-size:14px}
+}
+</style>
 </head>
 <body>
-  <h1>Bonjour, je suis Edouard</h1>
-  <p>C ma première page.</p>
-  <button onclick="alert('Mon premier bouton marche !')">Clique ici</button>
+<div class="page">
+  <aside class="questions" aria-label="Tes réponses">
+    <p class="nom">ICP Scorer</p>
+    <p class="intro">Réponds, le classement se met à jour tout seul. Les réponses de départ sont un exemple.</p>
+    <form id="formulaire"></form>
+  </aside>
+  <main class="resultats">
+    <h1 id="reponse"></h1>
+    <p class="sous-titre" id="resume"></p>
+    <p class="confiance" id="confiance"></p>
+    <div class="actions">
+      <button class="btn plein" id="copier" type="button">Copier ma fiche ICP</button>
+      <button class="lien" id="effacer" type="button">Revenir à l'exemple</button>
+      <span id="message" role="status"></span>
+    </div>
+    <ul class="legende" id="legende"></ul>
+    <ol class="classement" id="classement"></ol>
+    <button class="lien" id="tout-voir" type="button"></button>
+
+    <section class="comptes">
+      <h2>Noter une entreprise précise</h2>
+      <p class="sous-titre">Choisis son type, coche les signaux que tu as vus, et tu sais si c'est le moment de la contacter.</p>
+      <div class="compte-form" id="compte-form"></div>
+      <div id="liste-comptes"></div>
+    </section>
+
+    <section class="methode">
+      <h2>Comment le score est calculé</h2>
+      <p style="margin-top:10px">Chaque type d'entreprise reçoit une note sur cinq critères : le besoin, le budget, la facilité d'accès, tes preuves et le nombre d'entreprises à démarcher. Tu peux changer leur poids dans le formulaire.</p>
+      <p>Les notes de départ et les cycles de vente sont des hypothèses de travail, pas des statistiques de marché. Tes ventes gagnées et perdues les corrigent : plus tu en ajoutes, plus le classement te ressemble.</p>
+      <p>Tes réponses restent dans ce navigateur. Rien n'est envoyé ailleurs.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============ 2. DONNÉES : c'est ici que tu affines l'outil ============
+   Les notes vont de 1 (faible) à 5 (fort). Change un chiffre, enregistre,
+   recharge la page : le classement bouge.                                */
+
+const TAILLES = ["1 à 10", "11 à 50", "51 à 250", "251 à 1 000", "plus de 1 000"];
+
+const OFFRES = {
+  vente:"Logiciel de vente ou marketing", gestion:"Logiciel de gestion, finance ou RH",
+  ia:"Automatisation et IA", cyber:"Cybersécurité et informatique",
+  conseil:"Conseil ou prestation de service", formation:"Formation",
+  recrutement:"Recrutement", sponsoring:"Sponsoring et partenariats"
+};
+const PROBLEMES = {
+  clients:"Trouver plus de clients", temps:"Gagner du temps", couts:"Réduire les coûts",
+  conformite:"Être en règle, limiter les risques", recruter:"Recruter et garder ses équipes", image:"Être plus visible"
+};
+const PRIX = ["Moins de 1 000 €", "1 000 à 5 000 €", "5 000 à 20 000 €", "20 000 à 100 000 €", "Plus de 100 000 €"];
+const ZONES = { ville:"Une ville ou une région", france:"Toute la France", europe:"Europe ou plus" };
+const EQUIPES = ["Je vends seul", "2 à 5 personnes", "6 personnes ou plus"];
+const CYCLES = [[1,"1 mois maximum"],[3,"3 mois maximum"],[6,"6 mois maximum"],[12,"Un an, ça me va"]];
+const CRITERES = { besoin:"Besoin", budget:"Budget", acces:"Accès", preuves:"Preuves", volume:"Volume" };
+
+/* Pour chaque secteur :
+   pb  = force de chaque problème, dans l'ordre de PROBLEMES
+   of  = intérêt pour chaque offre, dans l'ordre de OFFRES
+   vol = nombre d'entreprises à démarcher, par taille
+   bud = bonus ou malus de budget, vit = vitesse d'achat (plus grand = plus lent)
+   sig = signaux [ce qu'il faut repérer, où le voir, force de 1 à 3]          */
+const SECTEURS = {
+  saas:{nom:"Éditeurs de logiciels et SaaS",art:"les éditeurs de logiciels",naf:"58.2 et 62",pb:[5,3,3,4,3,3],of:[5,3,4,5,4,3,5,3],vol:[4,4,3,2,1],bud:.3,vit:.9,
+    sig:[["Levée de fonds annoncée depuis moins de 6 mois","Presse tech, LinkedIn",3],["Lancement dans un nouveau pays ou une nouvelle langue","Site, offres d'emploi à l'étranger",2],["Passage à une offre pour grandes entreprises","Page tarifs du site",2]],
+    non:"Produit encore gratuit ou sans clients payants"},
+  esn:{nom:"Sociétés de services informatiques",art:"les sociétés de services informatiques",naf:"62",pb:[5,3,3,4,5,2],of:[5,3,4,4,3,4,5,2],vol:[4,4,3,2,2],bud:0,vit:1,
+    sig:[["Ouverture d'une agence dans une nouvelle ville","LinkedIn, presse locale",2],["Beaucoup de postes de développeurs ouverts en même temps","Page carrières, sites d'emploi",2],["Rachat ou fusion","Presse, BODACC",3]],
+    non:"Dépend d'un seul gros client"},
+  agences:{nom:"Agences marketing et communication",art:"les agences marketing et communication",naf:"73",pb:[5,5,3,2,3,4],of:[4,3,5,2,3,4,3,2],vol:[5,4,2,1,1],bud:-.3,vit:.8,
+    sig:[["Gain d'un gros budget client","LinkedIn du dirigeant, presse spécialisée",3],["Lancement d'une nouvelle offre, par exemple autour de l'IA","Site de l'agence",2],["Recrutement de plusieurs chefs de projet","Sites d'emploi",2]],
+    non:"Agence d'une ou deux personnes sans salarié"},
+  conseil:{nom:"Cabinets de conseil",art:"les cabinets de conseil",naf:"70.2",pb:[5,4,2,2,4,4],of:[4,3,5,3,2,4,4,2],vol:[5,3,2,1,1],bud:.2,vit:.9,
+    sig:[["Nomination d'un nouvel associé","LinkedIn",2],["Ouverture d'une nouvelle spécialité","Site, publications du cabinet",2],["Publication d'une étude ou d'un livre blanc","LinkedIn, site",1]],
+    non:"Consultant indépendant sans équipe"},
+  juridique:{nom:"Experts-comptables et avocats",art:"les cabinets comptables et d'avocats",naf:"69",pb:[3,5,2,5,4,2],of:[2,5,5,5,3,3,4,1],vol:[5,4,2,1,1],bud:.1,vit:1,
+    sig:[["Rachat ou regroupement de cabinets","BODACC, presse locale",3],["Poste de collaborateur ouvert depuis plus de 2 mois","Sites d'emploi",2],["Nouvelle obligation qui touche leurs clients","Service-public.fr, ordres professionnels",3]],
+    non:"Cabinet en pleine période fiscale : attends la fin du pic"},
+  ecommerce:{nom:"E-commerce et marques en ligne",art:"les marques en ligne",naf:"47.91",pb:[5,4,4,3,2,5],of:[5,4,4,4,4,2,2,4],vol:[5,3,2,1,1],bud:-.1,vit:.8,
+    sig:[["Hausse nette du nombre de publicités actives","Bibliothèque publicitaire Meta",3],["Nouveau pays de livraison ou nouvelle place de marché","Site, Amazon",2],["Avis clients qui se dégradent sur la livraison ou le service","Trustpilot, Google",2]],
+    non:"Boutique en ligne sans stock ni marque propre"},
+  retail:{nom:"Réseaux de magasins et franchises",art:"les réseaux de magasins",naf:"47",pb:[4,3,5,3,4,5],of:[3,4,3,4,4,4,3,5],vol:[5,4,3,3,3],bud:0,vit:1.1,
+    sig:[["Ouvertures de plusieurs magasins annoncées","Presse locale, site de la franchise",3],["Changement de nom, de logo ou de concept","Presse spécialisée, magasins",3],["Nouveau directeur marketing ou du réseau","LinkedIn",2]],
+    non:"Franchisé qui n'a pas la main sur ses achats"},
+  industrie:{nom:"Industrie et fabrication",art:"les entreprises industrielles",naf:"10 à 33",pb:[3,4,5,5,4,2],of:[3,5,4,5,4,4,4,3],vol:[4,5,4,3,3],bud:.3,vit:1.2,
+    sig:[["Investissement dans une usine ou une nouvelle ligne","Presse régionale, aides publiques",3],["Nouvelle certification obtenue ou en préparation","Site, offres d'emploi qualité",2],["Commande ou contrat important annoncé","Presse économique régionale",2]],
+    non:"Achats décidés par une maison mère à l'étranger"},
+  btp:{nom:"BTP et construction",art:"les entreprises du BTP",naf:"41 à 43",pb:[3,4,5,5,5,2],of:[2,5,3,3,3,5,5,3],vol:[5,5,3,2,2],bud:0,vit:1,
+    sig:[["Marché public remporté","BOAMP, avis d'attribution",3],["Plusieurs conducteurs de travaux recherchés","Sites d'emploi",2],["Rachat d'une entreprise voisine","BODACC, presse locale",2]],
+    non:"Trésorerie fragile : vérifie les comptes et les procédures"},
+  transport:{nom:"Transport et logistique",art:"les entreprises de transport et de logistique",naf:"49 à 53",pb:[3,4,5,4,5,2],of:[2,5,4,4,3,4,5,3],vol:[4,4,3,3,2],bud:0,vit:1,
+    sig:[["Ouverture d'un entrepôt ou d'une plateforme","Presse régionale, permis de construire",3],["Recherche continue de chauffeurs","Sites d'emploi",2],["Renouvellement de la flotte","Presse spécialisée, LinkedIn",2]],
+    non:"Sous-traitant d'un seul donneur d'ordre"},
+  immobilier:{nom:"Immobilier",art:"les acteurs de l'immobilier",naf:"68",pb:[5,4,3,4,3,4],of:[5,3,4,2,3,4,3,4],vol:[5,3,2,1,1],bud:-.1,vit:.9,
+    sig:[["Ouverture d'une nouvelle agence","Google Maps, presse locale",3],["Lancement d'un programme neuf","Site du promoteur, permis de construire",2],["Recrutement de plusieurs négociateurs","Sites d'emploi",2]],
+    non:"Agence sans salarié, uniquement des indépendants"},
+  finance:{nom:"Banque, assurance et fintech",art:"les acteurs de la banque et de l'assurance",naf:"64 à 66",pb:[4,4,3,5,3,4],of:[3,3,4,5,4,4,4,5],vol:[4,3,3,3,3],bud:.6,vit:1.4,
+    sig:[["Nouvelle règle à appliquer avec une date limite","Sites de l'ACPR et de l'AMF",3],["Lancement d'une offre pour un nouveau public","Presse économique",2],["Nouveau plan stratégique annoncé","Rapport annuel, communiqués",3]],
+    non:"Référencement fournisseur fermé pour l'année"},
+  sante:{nom:"Santé et médico-social",art:"les établissements de santé",naf:"86 à 88",pb:[2,5,4,5,5,2],of:[1,5,4,5,3,4,5,2],vol:[4,4,4,3,3],bud:0,vit:1.5,
+    sig:[["Appel d'offres publié","BOAMP, profils acheteurs",3],["Regroupement d'établissements","Presse spécialisée, agence régionale de santé",3],["Postes soignants ouverts en continu","Sites d'emploi",2]],
+    non:"Budget de l'année déjà voté sans ligne prévue"},
+  hotellerie:{nom:"Hôtellerie et restauration",art:"les hôtels et restaurants",naf:"55 et 56",pb:[4,4,5,3,5,4],of:[3,5,3,2,3,4,5,3],vol:[5,4,2,1,1],bud:-.7,vit:.8,
+    sig:[["Ouverture d'un deuxième ou troisième établissement","Presse locale, Instagram",3],["Rénovation ou changement de propriétaire","BODACC, Google Maps",3],["Recrutement avant la saison","Sites d'emploi",2]],
+    non:"Établissement en pleine saison : il ne te répondra pas"},
+  formation:{nom:"Écoles et organismes de formation",art:"les organismes de formation",naf:"85",pb:[5,4,3,4,2,4],of:[5,3,4,2,3,1,2,2],vol:[4,4,2,1,1],bud:-.5,vit:1.1,
+    sig:[["Ouverture d'un campus ou d'un nouveau diplôme","Site, presse étudiante",3],["Campagne d'inscription en cours","Publicités en ligne, salons",2],["Audit ou renouvellement de certification qualité","Site de l'organisme",2]],
+    non:"Formateur indépendant sans équipe"},
+  sport:{nom:"Sport, loisirs et événementiel",art:"les clubs et acteurs de l'événementiel",naf:"93 et 82.3",pb:[5,3,3,2,2,5],of:[5,3,3,2,3,2,2,2],vol:[4,3,2,1,1],bud:-.5,vit:1,
+    sig:[["Montée en division ou qualification","Résultats, presse sportive",3],["Nouveau stade, nouvelle salle ou rénovation","Presse locale",3],["Changement de président ou d'actionnaire","Presse, LinkedIn",3]],
+    non:"Association sans salarié ni budget commercial"},
+  energie:{nom:"Énergie et environnement",art:"les acteurs de l'énergie",naf:"35 à 39",pb:[4,3,3,5,4,4],of:[4,4,3,5,4,4,4,5],vol:[2,3,2,2,2],bud:.5,vit:1.3,
+    sig:[["Nouveau site ou projet autorisé","Préfecture, presse régionale",3],["Financement ou contrat long terme signé","Presse économique",3],["Recrutement de chefs de projet dans plusieurs régions","LinkedIn, sites d'emploi",2]],
+    non:"Projet encore en attente d'autorisation"},
+  rh:{nom:"Recrutement et intérim",art:"les cabinets de recrutement",naf:"78",pb:[5,5,3,4,3,3],of:[5,3,5,3,3,3,1,2],vol:[3,3,2,2,2],bud:0,vit:.8,
+    sig:[["Ouverture d'une nouvelle agence ou spécialité","LinkedIn, site",3],["Recrutement de plusieurs consultants débutants","Sites d'emploi",2],["Forte hausse du nombre d'annonces publiées","Leur site d'offres",2]],
+    non:"Recruteur indépendant sans équipe"}
+};
+
+/* Signaux liés à ce que tu vends */
+const SIG_OFFRE = {
+  vente:[["Recrutement de plusieurs commerciaux","LinkedIn, sites d'emploi",3],["Arrivée d'un nouveau directeur commercial","LinkedIn",3]],
+  gestion:[["Recrutement d'un DAF, d'un comptable ou d'un RH","Sites d'emploi",3],["Offre d'emploi qui cite Excel ou un vieil outil de gestion","Texte des offres d'emploi",2]],
+  ia:[["Offres d'emploi pleines de tâches répétitives : saisie, relances, reporting","Texte des offres d'emploi",3],["Le dirigeant parle d'IA ou de productivité","LinkedIn du dirigeant",2]],
+  cyber:[["Incident ou fuite de données dans leur secteur","Presse, alertes de l'ANSSI",3],["Recrutement d'un premier responsable informatique ou sécurité","Sites d'emploi",3]],
+  conseil:[["Arrivée d'un nouveau dirigeant","LinkedIn, BODACC",3],["Nouveau plan stratégique ou réorganisation","Presse, communiqués",3]],
+  formation:[["Vague d'embauches de profils débutants","Sites d'emploi",3],["Nouvel outil déployé dans toute l'équipe","LinkedIn, offres d'emploi",2]],
+  recrutement:[["Même poste republié depuis plus de 45 jours","Sites d'emploi",3],["Départ d'un cadre important","LinkedIn",3]],
+  sponsoring:[["Fin d'un partenariat existant","Presse sport business, site de la marque",3],["Nouveau directeur marketing ou nouvelle campagne","LinkedIn, presse marketing",3]]
+};
+/* Signaux liés au problème que tu règles */
+const SIG_PB = {
+  clients:[["Baisse du chiffre d'affaires ou perte d'un client important","Comptes publiés, presse",2]],
+  temps:[["L'effectif grandit plus vite que les fonctions support","Effectif sur LinkedIn",2]],
+  couts:[["La marge baisse d'une année sur l'autre","Comptes publiés",3]],
+  conformite:[["Date limite réglementaire dans les 6 à 12 mois","Service-public.fr, fédération du secteur",3]],
+  recruter:[["Avis négatifs d'anciens salariés","Glassdoor, Indeed",2]],
+  image:[["Refonte du site ou de l'identité de marque","Site, LinkedIn",2]]
+};
+const QUESTIONS = {
+  clients:"D'où viennent vos nouveaux clients aujourd'hui, et qu'est-ce qui vous empêche d'en signer plus ?",
+  temps:"Quelle tâche prend le plus de temps à vos équipes chaque semaine, et qui s'en occupe ?",
+  couts:"Quel poste de dépense a le plus augmenté depuis un an, et qui le suit ?",
+  conformite:"Quelle échéance vous inquiète le plus cette année, et où en êtes-vous ?",
+  recruter:"Quel poste avez-vous le plus de mal à pourvoir, et depuis combien de temps ?",
+  image:"Auprès de qui voulez-vous être mieux connus cette année, et comment le mesurez-vous ?"
+};
+
+/* Qui contacter, selon le service et la taille (de la plus petite à la plus grande) */
+const DECIDEURS = {
+  direction:["Dirigeant","Dirigeant","Directeur général","Directeur général","Directeur de division"],
+  ventes:["Dirigeant","Responsable commercial","Directeur commercial","Directeur commercial","VP Sales"],
+  marketing:["Dirigeant","Responsable marketing","Directeur marketing","Directeur marketing","Directeur de la marque"],
+  finance:["Dirigeant","Responsable administratif et financier","DAF","DAF","Directeur financier"],
+  rh:["Dirigeant","Responsable RH","DRH","DRH","Directeur du développement RH"],
+  it:["Dirigeant","Responsable informatique","DSI","DSI","Directeur des systèmes d'information"],
+  operations:["Dirigeant","Responsable des opérations","Directeur des opérations","Directeur des opérations","COO"]
+};
+const SERVICES = { direction:"Direction générale", ventes:"Ventes", marketing:"Marketing", finance:"Finance", rh:"Ressources humaines", it:"Informatique", operations:"Opérations" };
+
+/* Budget : note sur 5 de chaque taille, pour chaque niveau de prix */
+const NOTE_BUDGET = [[5,5,4,2,1],[4,5,5,3,2],[2,4,5,5,4],[1,2,4,5,5],[0,1,2,5,5]];
+const DUREE_BASE = [.7,1.5,3,6,9];           // cycle de vente estimé en mois, par taille
+const DUREE_PRIX = [.6,.8,1,1.3,1.6];        // plus c'est cher, plus c'est long
+const NOTE_EQUIPE = [[1,1,.8,.45,.25],[.9,1,1,.8,.6],[.7,.9,1,1,1]];
+
+/* ============ 3. MÉMOIRE DE LA PAGE ============ */
+const EXEMPLE = { produit:"", offre:"ia", probleme:"temps", prix:2, service:"operations", zone:"france", equipe:0, cycle:3,
+  ventes:[], exclus:[], poids:{besoin:35,budget:20,acces:15,preuves:20,volume:10}, comptes:[] };
+const CLE = "icp-scorer-v1";
+const copie = o => JSON.parse(JSON.stringify(o));
+function charger(){ try{ const s=JSON.parse(localStorage.getItem(CLE)); return s ? {...copie(EXEMPLE),...s} : copie(EXEMPLE);}catch(e){return copie(EXEMPLE);} }
+function sauver(){ try{ localStorage.setItem(CLE,JSON.stringify(etat)); }catch(e){} }
+let etat = charger(), ouvert = null, toutVoir = false;
+let compte = { nom:"", secteur:null, taille:null, signaux:[], non:false };
+
+/* ============ 4. CALCUL DU SCORE ============ */
+const borne = x => Math.max(0,Math.min(1,x));
+
+function dureeVente(sec,t){ return DUREE_BASE[t]*DUREE_PRIX[etat.prix]*SECTEURS[sec].vit; }
+
+// Tes ventes passées : plus elles ressemblent au type étudié, plus elles comptent.
+function notePreuves(sec,t){
+  let poids=1, total=.4;                     // sans vente proche, on part de 40 %
+  for(const v of etat.ventes){
+    const p = v.secteur===sec && +v.taille===t ? 1 : v.secteur===sec ? .6 : +v.taille===t ? .25 : 0;
+    poids+=p; if(v.resultat==="gagnee") total+=p;
+  }
+  return total/poids;
+}
+
+// Le besoin part des hypothèses (pb et of), puis tes ventes dans ce secteur les corrigent.
+function noteBesoin(sec){
+  const pb=SECTEURS[sec].pb[Object.keys(PROBLEMES).indexOf(etat.probleme)], of=SECTEURS[sec].of[Object.keys(OFFRES).indexOf(etat.offre)];
+  const hypothese=(pb-1)/4*(of-1)/4;         // multiplié : il faut le problème ET l'intérêt pour l'offre
+  const v=etat.ventes.filter(v=>v.secteur===sec);
+  if(!v.length) return hypothese;
+  const confiance=v.length/(v.length+3), reussite=v.filter(x=>x.resultat==="gagnee").length/v.length;
+  return hypothese*(1-confiance)+reussite*confiance;
+}
+
+function noter(sec,t){
+  const s=SECTEURS[sec];
+  const duree=dureeVente(sec,t);
+  const ajustZone = etat.zone==="ville" ? [0,-.3,-.8,-1.3,-1.6][t] : etat.zone==="europe" ? .5 : 0;
+  const notes={
+    besoin: noteBesoin(sec),
+    budget: borne((NOTE_BUDGET[etat.prix][t]+s.bud)/5),
+    acces: .65*Math.min(1,Math.pow(etat.cycle/duree,1.2)) + .35*NOTE_EQUIPE[etat.equipe][t],
+    preuves: notePreuves(sec,t),
+    volume: borne((s.vol[t]+ajustZone)/5)
+  };
+  // Tant que tu n'as entré aucune vente, le critère "preuves" ne compte pas.
+  const actifs=Object.keys(CRITERES).filter(c=>c!=="preuves"||etat.ventes.length);
+  const somme=actifs.reduce((a,c)=>a+etat.poids[c],0)||1;
+  // Un budget ou un besoin trop faible tire tout le score vers le bas.
+  const frein=Math.min(1,.55+.45*Math.min(notes.budget/.4,notes.besoin/.25));
+  const parts={}; let score=0;
+  for(const c of actifs){ parts[c]=100*notes[c]*etat.poids[c]/somme*frein; score+=parts[c]; }
+  return {sec,t,notes,parts,score,duree,frein};
+}
+
+// Une ligne par secteur, avec la meilleure taille d'entreprise.
+function classer(){
+  return Object.keys(SECTEURS).filter(s=>!etat.exclus.includes(s)).map(s=>{
+    const tailles=TAILLES.map((_,t)=>noter(s,t)).sort((a,b)=>b.score-a.score);
+    const autre = tailles[0].score-tailles[1].score<6 ? tailles[1].t : null;
+    return {...tailles[0],autre};
+  }).sort((a,b)=>b.score-a.score);
+}
+
+/* ============ 5. CONSEILS POUR CHAQUE TYPE ============ */
+function signaux(sec){
+  return [...SIG_OFFRE[etat.offre],...SIG_PB[etat.probleme],...SECTEURS[sec].sig].sort((a,b)=>b[2]-a[2]);
+}
+function decideur(sec,t){
+  if(t===0) return {juridique:"Associé du cabinet",sante:"Directeur de la structure",sport:"Président du club"}[sec]||"Dirigeant";
+  return DECIDEURS[etat.service][t];
+}
+function autresPersonnes(sec,t){
+  const l=[], d=decideur(sec,t);
+  if(t>=1&&t<=2&&etat.service!=="direction") l.push("Dirigeant, qui valide la dépense");
+  if(t>=2&&etat.prix>=2&&etat.service!=="finance") l.push("Direction financière, sur le budget");
+  if(t>=2&&["vente","gestion","ia"].includes(etat.offre)&&etat.service!=="it") l.push("Service informatique, sur la sécurité et l'intégration");
+  if(t>=3) l.push("Service achats, sur le contrat");
+  return l;
+}
+function aEcarter(r){
+  const l=[SECTEURS[r.sec].non];
+  if(r.notes.budget<=.5) l.push("Aucune dépense comparable à "+PRIX[etat.prix].toLowerCase()+" par an aujourd'hui");
+  if(r.duree>etat.cycle) l.push("Processus d'achat formel : le cycle dépasse ta limite de "+etat.cycle+" mois");
+  l.push("Personne n'est clairement responsable du sujet en interne");
+  return l;
+}
+function dureeTexte(m){
+  if(m<1) return "moins d'un mois";
+  const a=Math.max(1,Math.floor(m*.8)), b=Math.ceil(m*1.25);
+  return a===b ? a+" mois" : a+" à "+b+" mois";
+}
+function pourquoi(r){
+  const txt={besoin:["le besoin est fort","le besoin est moins évident"],budget:["ton prix colle à leur budget","ton prix colle mal à leur budget"],
+    acces:["tu peux signer dans tes délais","la vente sera longue pour toi"],preuves:["tu as déjà des ventes proches","tu as peu de preuves chez eux"],volume:["il y a beaucoup d'entreprises à démarcher","il y a peu d'entreprises à démarcher"]};
+  const l=Object.keys(r.parts).filter(c=>etat.poids[c]>0).sort((a,b)=>r.notes[b]-r.notes[a]);
+  const plus=l.filter(c=>r.notes[c]>=.6).slice(0,2).map(c=>txt[c][0]);
+  const bas=l[l.length-1], moins=bas&&r.notes[bas]<.6?txt[bas][1]:"";
+  let p=plus.length?plus.join(" et "):"aucun critère ne ressort nettement";
+  if(moins) p+=", mais "+moins;
+  return p[0].toUpperCase()+p.slice(1)+".";
+}
+const tailleTxt = t => t===4 ? "de plus de 1 000 salariés" : "de "+TAILLES[t]+" salariés";
+function recherche(r){
+  const d=decideur(r.sec,r.t), extra={ventes:"Head of Sales",marketing:"CMO",finance:"CFO",rh:"Head of People",it:"CTO",operations:"Head of Operations",direction:"CEO"}[etat.service];
+  return r.t===0 ? '"'+d+'" OR "Fondateur" OR "Gérant"' : '"'+d+'" OR "'+extra+'"';
+}
+
+/* ============ 6. AFFICHAGE ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const options = (liste,val) => liste.map(([v,t])=>`<option value="${v}" ${String(v)===String(val)?"selected":""}>${esc(t)}</option>`).join("");
+const listeSecteurs = () => Object.entries(SECTEURS).map(([k,s])=>[k,s.nom]);
+const listeTailles = () => TAILLES.map((t,i)=>[i,t+" salariés"]);
+
+function afficherQuestions(){
+  const ch=(id,titre,liste)=>`<div class="champ"><label for="q-${id}">${titre}</label><select id="q-${id}" data-q="${id}">${options(liste,etat[id])}</select></div>`;
+  const ouverts=[...document.querySelectorAll("#formulaire details[open]")].map(d=>d.id);
+  $("formulaire").innerHTML=
+    `<div class="champ"><label for="q-produit">Ce que tu vends, en une phrase</label><input type="text" id="q-produit" data-q="produit" value="${esc(etat.produit)}" placeholder="Ex. : relances clients automatisées"></div>`+
+    ch("offre","Type d'offre",Object.entries(OFFRES))+ch("probleme","Le problème que tu règles",Object.entries(PROBLEMES))+
+    ch("prix","Prix pour un client, par an",PRIX.map((p,i)=>[i,p]))+ch("service","Le service qui l'utilise",Object.entries(SERVICES))+
+    ch("zone","Où tu vends",Object.entries(ZONES))+ch("equipe","Ton équipe de vente",EQUIPES.map((e,i)=>[i,e]))+
+    ch("cycle","Temps maximum pour signer un client",CYCLES)+
+    `<details class="bloc" id="d-ventes"><summary>Tes ventes passées (${etat.ventes.length})</summary>
+      <p class="aide">Ajoute tes clients gagnés et les ventes perdues. C'est ce qui rend le score le plus précis.</p>
+      ${etat.ventes.map((v,i)=>`<div class="vente" data-i="${i}"><select data-v="secteur" aria-label="Secteur, vente ${i+1}">${options(listeSecteurs(),v.secteur)}</select><select data-v="taille" aria-label="Taille, vente ${i+1}">${options(listeTailles(),v.taille)}</select><select data-v="resultat" aria-label="Résultat, vente ${i+1}">${options([["gagnee","Gagnée"],["perdue","Perdue"]],v.resultat)}</select><button type="button" class="lien" data-suppr="${i}" aria-label="Retirer la vente ${i+1}">Retirer</button></div>`).join("")}
+      <button type="button" class="btn" id="ajout-vente" style="margin-top:10px">Ajouter une vente</button></details>
+    <details class="bloc" id="d-exclus"><summary>Secteurs à exclure (${etat.exclus.length})</summary><div class="puces">${listeSecteurs().map(([k,n])=>`<label><input type="checkbox" data-exclu="${k}" ${etat.exclus.includes(k)?"checked":""}><span>${n}</span></label>`).join("")}</div></details>
+    <details class="bloc" id="d-poids"><summary>Poids des critères</summary>${Object.entries(CRITERES).map(([k,n])=>`<div class="poids"><label for="p-${k}">${n}</label><input type="range" id="p-${k}" min="0" max="50" step="5" value="${etat.poids[k]}" data-poids="${k}"><output>${etat.poids[k]}</output></div>`).join("")}</details>`;
+  ouverts.forEach(id=>{ if($(id)) $(id).open=true; });
+}
+
+function afficherResultats(){
+  const liste=classer(), un=liste[0];
+  $("copier").disabled=!un;
+  if(!un){ $("reponse").textContent="Tous les secteurs sont exclus."; $("resume").textContent="Réactive au moins un secteur dans le formulaire pour voir un classement."; $("confiance").textContent=""; $("classement").innerHTML=""; $("tout-voir").hidden=true; return; }
+  $("reponse").textContent=`Vise d'abord ${SECTEURS[un.sec].art} ${tailleTxt(un.t)}.`;
+  $("resume").textContent=`${pourquoi(un)} Ton premier contact : ${decideur(un.sec,un.t)}. Cycle de vente estimé : ${dureeTexte(un.duree)}.`;
+  const n=etat.ventes.length, gagnees=etat.ventes.filter(v=>v.resultat==="gagnee").length;
+  $("confiance").textContent = n===0 ? "Ce classement est une hypothèse : tu n'as entré aucune vente passée. Ajoutes-en dans le formulaire pour l'appuyer sur du réel."
+    : n<8 ? `Classement ajusté avec ${n} vente${n>1?"s":""}, dont ${gagnees} gagnée${gagnees>1?"s":""}. C'est encore peu : vise au moins 8 ventes avant de t'y fier.`
+    : `Classement ajusté avec ${n} ventes, dont ${gagnees} gagnée${gagnees>1?"s":""}.`;
+  $("legende").innerHTML=Object.keys(un.parts).map(c=>`<li><i style="background:var(--c-${c})"></i>${CRITERES[c]}</li>`).join("");
+
+  // On retient la position des lignes pour montrer lesquelles montent ou descendent.
+  const avant={}; document.querySelectorAll(".ligne").forEach(l=>avant[l.dataset.sec]=l.getBoundingClientRect().top);
+  $("classement").innerHTML=liste.slice(0,toutVoir?99:8).map((r,i)=>{
+    const o=ouvert===r.sec;
+    return `<li class="ligne ${i===0?"premier":""}" data-sec="${r.sec}"><button type="button" class="tete" aria-expanded="${o}" data-ouvre="${r.sec}">
+      <span class="rang">${i+1}</span><span class="type"><b>${SECTEURS[r.sec].nom}</b><small>${TAILLES[r.t]} salariés${r.autre!==null?`, puis ${TAILLES[r.autre]}`:""}</small></span>
+      <span class="barre" aria-hidden="true">${Object.entries(r.parts).map(([c,v])=>`<i style="width:${v}%;background:var(--c-${c})"></i>`).join("")}</span>
+      <span class="note">${Math.round(r.score)}</span></button>${o?fiche(r):""}</li>`;}).join("");
+  $("tout-voir").hidden=liste.length<=8;
+  $("tout-voir").textContent=toutVoir?"Montrer seulement les 8 premiers":`Voir les ${liste.length} types d'entreprises`;
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".ligne").forEach(l=>{
+    const d=(avant[l.dataset.sec]??NaN)-l.getBoundingClientRect().top;
+    if(d&&!ouvert) l.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.7,.2,1)"});
+  });
+}
+
+function fiche(r){
+  const s=SECTEURS[r.sec], autres=autresPersonnes(r.sec,r.t);
+  return `<div class="fiche">
+    <p class="large">${pourquoi(r)}${r.frein<1?" Score réduit, car le budget ou le besoin est trop faible.":""}</p>
+    <div class="large"><h3>Signaux à suivre</h3><table class="signaux"><thead><tr><th>Ce que tu repères</th><th>Où le voir</th><th>Force</th></tr></thead><tbody>
+    ${signaux(r.sec).map(x=>`<tr><td class="${x[2]===3?"fort":""}">${x[0]}</td><td>${x[1]}</td><td>${["","Faible","Moyen","Fort"][x[2]]}</td></tr>`).join("")}</tbody></table></div>
+    <div><h3>Qui contacter</h3><p>${decideur(r.sec,r.t)}</p>${autres.length?`<p style="margin-top:6px">À convaincre aussi :</p><ul>${autres.map(a=>`<li>${a}</li>`).join("")}</ul>`:""}</div>
+    <div><h3>À écarter si</h3><ul>${aEcarter(r).map(a=>`<li>${a}</li>`).join("")}</ul></div>
+    <div><h3>Première question à poser</h3><p>${QUESTIONS[etat.probleme]}</p></div>
+    <div><h3>Détail du score</h3><table><tbody>${Object.keys(r.parts).map(c=>`<tr><td>${CRITERES[c]}</td><td class="num">${Math.round(r.notes[c]*100)} sur 100</td></tr>`).join("")}<tr><td>Cycle estimé</td><td class="num">${dureeTexte(r.duree)}</td></tr></tbody></table></div>
+    <div class="large"><h3>Où les trouver</h3><p>Sur annuaire-entreprises.data.gouv.fr, filtre par activité (code NAF ${s.naf}) et par effectif. Pour les personnes, colle ceci dans la recherche LinkedIn :</p><code class="recherche">${esc(recherche(r))}</code><button type="button" class="lien" data-copie="${esc(recherche(r))}">Copier la recherche</button></div>
+  </div>`;
+}
+
+/* ============ 7. NOTER UNE ENTREPRISE ============ */
+function noterCompte(c){
+  const base=noter(c.secteur,+c.taille).score;
+  const liste=signaux(c.secteur);
+  // Chaque signal s'ajoute, mais le dixième compte moins que le premier.
+  const moment=100*(1-c.signaux.reduce((a,t)=>{const s=liste.find(x=>x[0]===t);return s?a*(1-[0,.15,.3,.45][s[2]]):a;},1));
+  let score=.6*base+.4*moment; if(c.non) score=Math.min(score,25);
+  const verdict=c.non?"À écarter":score>=65?"À contacter cette semaine":score>=45?"À surveiller":"Pas maintenant";
+  return {score:Math.round(score),base:Math.round(base),moment:Math.round(moment),verdict};
+}
+function afficherCompte(){
+  if(!compte.secteur){ const un=classer()[0]; compte.secteur=un?un.sec:"saas"; compte.taille=un?un.t:1; }
+  $("compte-form").innerHTML=`<div class="trio"><div><label for="c-nom">Nom de l'entreprise</label><input type="text" id="c-nom" value="${esc(compte.nom)}"></div>
+    <div><label for="c-secteur">Secteur</label><select id="c-secteur">${options(listeSecteurs(),compte.secteur)}</select></div>
+    <div><label for="c-taille">Taille</label><select id="c-taille">${options(listeTailles(),compte.taille)}</select></div></div>
+    <fieldset><legend>Signaux repérés</legend>${signaux(compte.secteur).map(s=>`<label class="coche"><input type="checkbox" data-sig="${esc(s[0])}" ${compte.signaux.includes(s[0])?"checked":""}><span>${s[0]}</span></label>`).join("")}</fieldset>
+    <fieldset><legend>Critère éliminatoire</legend><label class="coche"><input type="checkbox" id="c-non" ${compte.non?"checked":""}><span>${SECTEURS[compte.secteur].non}</span></label></fieldset>
+    <div class="verdict" id="verdict"></div>`;
+  afficherVerdict();
+}
+function afficherVerdict(){
+  const n=noterCompte(compte);
+  $("verdict").innerHTML=`<strong>${n.score}</strong><span><b>${n.verdict}</b><br>Profil ${n.base}, moment ${n.moment}</span><button type="button" class="btn plein" id="ajout-compte">Ajouter à ma liste</button>`;
+}
+function afficherListe(){
+  const l=etat.comptes.map((c,i)=>({...c,i,...noterCompte(c)})).sort((a,b)=>b.score-a.score);
+  $("liste-comptes").innerHTML=!l.length?`<p class="vide">Ta liste est vide. Note une entreprise puis ajoute-la.</p>`:
+    `<div class="defile"><table><thead><tr><th>Entreprise</th><th>Type</th><th>Décision</th><th class="num">Score</th><th></th></tr></thead><tbody>${l.map(c=>`<tr><td class="fort">${esc(c.nom)}</td><td>${SECTEURS[c.secteur].nom}, ${TAILLES[c.taille]}</td><td>${c.verdict}</td><td class="num fort">${c.score}</td><td class="num"><button type="button" class="lien" data-retire="${c.i}" aria-label="Retirer ${esc(c.nom)}">Retirer</button></td></tr>`).join("")}</tbody></table></div><button type="button" class="btn" id="csv">Télécharger pour Excel (CSV)</button>`;
+}
+
+/* ============ 8. ACTIONS ============ */
+function toutAfficher(){ sauver(); afficherResultats(); afficherCompte(); afficherListe(); }
+let minuteur; function dire(t){ $("message").textContent=t; clearTimeout(minuteur); minuteur=setTimeout(()=>$("message").textContent="",4000); }
+async function copier(t,ok){ try{ await navigator.clipboard.writeText(t); dire(ok); }catch(e){ prompt("Copie ce texte :",t); } }
+
+function texteFiche(){
+  return "FICHE ICP"+(etat.produit?" : "+etat.produit:"")+"\n"+OFFRES[etat.offre]+", "+PRIX[etat.prix].toLowerCase()+" par an\n\n"+
+    classer().slice(0,3).map((r,i)=>`${i+1}. ${SECTEURS[r.sec].nom}, ${TAILLES[r.t]} salariés (${Math.round(r.score)}/100)\n${pourquoi(r)}\nContact : ${decideur(r.sec,r.t)}\nCycle estimé : ${dureeTexte(r.duree)}\nSignaux :\n${signaux(r.sec).slice(0,4).map(s=>"- "+s[0]+" ("+s[1]+")").join("\n")}\nÀ écarter si : ${aEcarter(r)[0]}\nPremière question : ${QUESTIONS[etat.probleme]}`).join("\n\n")+
+    (etat.ventes.length?"":"\n\nHypothèse à vérifier : aucune vente passée prise en compte.");
+}
+
+$("formulaire").addEventListener("submit",e=>e.preventDefault());
+$("formulaire").addEventListener("input",e=>{
+  const d=e.target.dataset;
+  if(d.q){ etat[d.q]=["prix","equipe","cycle"].includes(d.q)?+e.target.value:e.target.value; }
+  else if(d.v){ etat.ventes[+e.target.closest(".vente").dataset.i][d.v]=e.target.value; }
+  else if(d.exclu){ etat.exclus=e.target.checked?[...etat.exclus,d.exclu]:etat.exclus.filter(x=>x!==d.exclu); document.querySelector("#d-exclus summary").textContent=`Secteurs à exclure (${etat.exclus.length})`; }
+  else if(d.poids){ etat.poids[d.poids]=+e.target.value; e.target.nextElementSibling.value=e.target.value; }
+  toutAfficher();
+});
+$("formulaire").addEventListener("click",e=>{
+  if(e.target.id==="ajout-vente"){ const un=classer()[0]; etat.ventes.push({secteur:un?un.sec:"saas",taille:un?un.t:1,resultat:"gagnee"}); }
+  else if(e.target.dataset.suppr!==undefined) etat.ventes.splice(+e.target.dataset.suppr,1);
+  else return;
+  afficherQuestions(); toutAfficher(); $("ajout-vente").focus();
+});
+$("classement").addEventListener("click",e=>{
+  const b=e.target.closest("[data-ouvre]");
+  if(b){ ouvert=ouvert===b.dataset.ouvre?null:b.dataset.ouvre; const s=b.dataset.ouvre; afficherResultats(); document.querySelector(`[data-ouvre="${s}"]`).focus({preventScroll:true}); }
+  const c=e.target.closest("[data-copie]"); if(c) copier(c.dataset.copie,"Recherche copiée").then(()=>{c.textContent="Recherche copiée";});
+});
+$("tout-voir").addEventListener("click",()=>{ toutVoir=!toutVoir; afficherResultats(); });
+$("copier").addEventListener("click",()=>copier(texteFiche(),"Fiche ICP copiée"));
+$("effacer").addEventListener("click",()=>{ if(!confirm("Remettre les réponses d'exemple ? Tes ventes passées seront effacées. Ta liste d'entreprises est gardée.")) return; etat={...copie(EXEMPLE),comptes:etat.comptes}; ouvert=null; afficherQuestions(); toutAfficher(); });
+
+$("compte-form").addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="c-nom"){ compte.nom=t.value; t.setCustomValidity(""); return; }
+  if(t.id==="c-secteur"){ compte.secteur=t.value; compte.signaux=[]; compte.non=false; afficherCompte(); $("c-secteur").focus(); return; }
+  if(t.id==="c-taille") compte.taille=+t.value;
+  if(t.id==="c-non") compte.non=t.checked;
+  if(t.dataset.sig) compte.signaux=t.checked?[...compte.signaux,t.dataset.sig]:compte.signaux.filter(x=>x!==t.dataset.sig);
+  afficherVerdict();
+});
+$("compte-form").addEventListener("click",e=>{
+  if(e.target.id!=="ajout-compte") return;
+  if(!compte.nom.trim()){ $("c-nom").setCustomValidity("Écris le nom de l'entreprise."); $("c-nom").reportValidity(); return; }
+  etat.comptes.push({...compte,nom:compte.nom.trim()}); compte={...compte,nom:"",signaux:[],non:false};
+  sauver(); afficherCompte(); afficherListe(); $("c-nom").focus();
+});
+$("liste-comptes").addEventListener("click",e=>{
+  if(e.target.dataset.retire!==undefined){ etat.comptes.splice(+e.target.dataset.retire,1); sauver(); afficherListe(); }
+  if(e.target.id==="csv"){
+    const cell=v=>{ v=String(v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+    const l=etat.comptes.map(c=>({...c,...noterCompte(c)})).sort((a,b)=>b.score-a.score);
+    const csv="\ufeff"+[["Entreprise","Secteur","Taille","Score","Décision","Signaux"],...l.map(c=>[c.nom,SECTEURS[c.secteur].nom,TAILLES[c.taille],c.score,c.verdict,c.signaux.join(", ")])].map(r=>r.map(cell).join(";")).join("\r\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="icp-entreprises.csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+});
+
+afficherQuestions(); toutAfficher();
+</script>
 </body>
 </html>
